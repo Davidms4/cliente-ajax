@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuario aleatorio</title>
+</head>
+<body>
+    <h1>Usuario aleatorio</h1>
+    <p id="mensaje">Cargando usuario...</p>
+    <div id="usuario" hidden>
+        <img id="foto" alt="Foto del usuario">
+        <p id="nombre"></p>
+        <p id="apellido"></p>
+        <p id="email"></p>
+        <p id="direccion"></p>
+        <p id="estado"></p>
+    </div>
+    <p><a href="index.html">Volver al inicio</a></p>
+<script>
+async function cargarUsuario() {
+    try {
+        const respuesta = await fetch("https://randomuser.me/api/");
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP " + respuesta.status);
+        }
+        const datos = await respuesta.json();
+        const usuario = datos.results[0];
+        document.getElementById("foto").src = usuario.picture.large;
+        document.getElementById("nombre").textContent = "Nombre: " + usuario.name.first;
+        document.getElementById("apellido").textContent = "Apellido: " + usuario.name.last;
+        document.getElementById("email").textContent = "Email: " + usuario.email;
+        document.getElementById("direccion").textContent = "Dirección: " +
+            usuario.location.street.name + ", " + usuario.location.street.number +
+            ", " + usuario.location.city + ", " + usuario.location.postcode +
+            ", " + usuario.location.country;
+        document.getElementById("estado").textContent = "Estado: " + usuario.location.state;
+        document.getElementById("usuario").hidden = false;
+        document.getElementById("mensaje").textContent = "";
+    } catch (error) {
+        document.getElementById("mensaje").textContent = "Error al cargar los datos";
+        console.error(error);
+    }
+}
+
+cargarUsuario();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 2</title>
+</head>
+<body>
+    <h1>Ejercicio 2</h1>
+<p id="mensaje"></p>
+<ul id="usuarios"></ul>
+    <p><a href="index.html">Volver al inicio</a></p>
+<script>
+fetch("https://reqres.in/api/users?page=1")
+    .then(function (respuesta) {
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP " + respuesta.status);
+        }
+        return respuesta.json();
+    })
+    .then(function (datos) {
+        for (const usuario of datos.data) {
+            const li = document.createElement("li");
+            li.textContent = usuario.first_name + " - " + usuario.email;
+            document.getElementById("usuarios").appendChild(li);
+        }
+    })
+    .catch(function (error) {
+        document.getElementById("mensaje").textContent = "Error al cargar los datos";
+        console.error(error);
+    });
+</script>
+</body>
+</html>

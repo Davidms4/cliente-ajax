@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de AEMET</title>
+</head>
+<body>
+    <h1>Mapa de AEMET</h1>
+    <div id="controles">
+        <label>API Key: <input type="password" id="clave"></label>
+        <button type="button" id="cargar" onclick="cargarMapa()">Cargar mapa</button>
+    </div>
+    <p id="mensaje"></p>
+    <img id="mapa" alt="Mapa meteorológico de AEMET" hidden style="max-width: 100%; height: auto;">
+    <p><a href="index.html">Volver al inicio</a></p>
+<script>
+async function cargarMapa() {
+    const clave = document.getElementById("clave").value.trim();
+    if (clave === "") {
+        document.getElementById("mensaje").textContent = "Introduce tu API Key";
+        return;
+    }
+    document.getElementById("cargar").disabled = true;
+    document.getElementById("mensaje").textContent = "Cargando mapa...";
+    try {
+        const respuesta = await fetch("https://opendata.aemet.es/opendata/api/mapasygraficos/analisis?apikey=" + encodeURIComponent(clave));
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP " + respuesta.status);
+        }
+        const datos = await respuesta.json();
+        if (datos.estado !== 200 || !datos.datos) {
+            throw new Error(datos.descripcion || "No se ha podido obtener el mapa");
+        }
+        // Al asignar src, el navegador hace la segunda petición y descarga la imagen.
+        const mapa = document.getElementById("mapa");
+        mapa.onload = function () {
+            document.getElementById("controles").hidden = true;
+            document.getElementById("clave").value = "";
+            document.getElementById("mensaje").textContent = "";
+            mapa.hidden = false;
+        };
+        mapa.onerror = function () {
+            document.getElementById("mensaje").textContent = "Error al descargar la imagen del mapa";
+            document.getElementById("cargar").disabled = false;
+        };
+        mapa.src = datos.datos;
+    } catch (error) {
+        document.getElementById("mensaje").textContent = error.message;
+        document.getElementById("cargar").disabled = false;
+    }
+}
+</script>
+</body>
+</html>

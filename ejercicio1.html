@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 1</title>
+</head>
+<body>
+    <h1>Ejercicio 1</h1>
+<p id="mensaje">Abre la consola con F12 para ver la respuesta.</p>
+    <p><a href="index.html">Volver al inicio</a></p>
+<script>
+fetch("https://reqres.in/api/users?page=1")
+    .then(function (respuesta) {
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP " + respuesta.status);
+        }
+        return respuesta.json();
+    })
+    .then(function (datos) {
+        console.log(datos);
+    })
+    .catch(function (error) {
+        document.getElementById("mensaje").textContent = "Error al cargar los datos";
+        console.error(error);
+    });
+</script>
+</body>
+</html>

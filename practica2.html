@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar producto</title>
+</head>
+<body>
+    <h1>Consultar producto</h1>
+    <label>ID del producto: <input type="text" id="idProducto" inputmode="numeric"></label>
+    <button type="button" id="buscar" onclick="consultarProducto()">Consultar</button>
+    <h2>Resultado del GET</h2>
+    <p id="productoId"></p>
+    <p id="titulo"></p>
+    <p id="precio"></p>
+    <h2>Resultado del POST</h2>
+    <p id="tituloPost"></p>
+    <p id="estado"></p>
+    <p id="mensaje"></p>
+    <p><a href="index.html">Volver al inicio</a></p>
+<script>
+async function consultarProducto() {
+    const id = document.getElementById("idProducto").value.trim();
+    document.getElementById("productoId").textContent = "";
+    document.getElementById("titulo").textContent = "";
+    document.getElementById("precio").textContent = "";
+    document.getElementById("tituloPost").textContent = "";
+    document.getElementById("estado").textContent = "";
+    document.getElementById("mensaje").textContent = "";
+    if (id === "") {
+        document.getElementById("mensaje").textContent = "Introduce un ID de producto";
+        return;
+    }
+    document.getElementById("buscar").disabled = true;
+    document.getElementById("mensaje").textContent = "Cargando...";
+    try {
+        // Primero obtenemos el producto. Las letras también se envían para probar el error.
+        const respuesta = await fetch("https://dummyjson.com/products/" + encodeURIComponent(id));
+        if (!respuesta.ok) {
+            document.getElementById("estado").textContent = "Status: " + respuesta.status;
+            throw new Error("Error al consultar el producto");
+        }
+        const producto = await respuesta.json();
+        document.getElementById("productoId").textContent = "ID: " + producto.id;
+        document.getElementById("titulo").textContent = "Título: " + producto.title;
+        document.getElementById("precio").textContent = "Precio: " + producto.price;
+
+        // Enviamos únicamente los tres datos que pide el enunciado.
+        const datos = { id: producto.id, title: producto.title, price: producto.price };
+        const respuestaPost = await fetch("https://httpbin.org/post", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+        });
+        document.getElementById("estado").textContent = "Status: " + respuestaPost.status;
+        if (!respuestaPost.ok) {
+            throw new Error("Error al enviar el producto");
+        }
+        const resultado = await respuestaPost.json();
+        document.getElementById("tituloPost").textContent = "Título devuelto: " + resultado.json.title;
+        document.getElementById("mensaje").textContent = "";
+    } catch (error) {
+        document.getElementById("mensaje").textContent = error.message;
+        if (document.getElementById("estado").textContent === "") {
+            document.getElementById("estado").textContent = "Sin respuesta HTTP";
+        }
+    } finally {
+        document.getElementById("buscar").disabled = false;
+    }
+}
+</script>
+</body>
+</html>
